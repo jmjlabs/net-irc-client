@@ -8,6 +8,7 @@ import (
 	"net"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/jmjlabs/net-irc-client/internal/irc"
 )
@@ -74,7 +75,6 @@ func (e *Engine) Execute(req Request) Response {
 	srvDone := make(chan struct{})
 	go func() {
 		defer close(srvDone)
-		defer sConn.Close()
 		runVirtualIRCd(sConn, recordWire)
 	}()
 
@@ -126,9 +126,24 @@ func runVirtualIRCd(conn net.Conn, recordWire func(dir, line string)) {
 	gotUser := false
 	welcomed := false
 
+	defer conn.Close()
+	sendCh := make(chan string, 64)
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		for line := range sendCh {
+			_ = conn.SetWriteDeadline(time.Now().Add(250 * time.Millisecond))
+			_, _ = io.WriteString(conn, line+"\r\n")
+		}
+	}()
+	defer func() {
+		close(sendCh)
+		<-writerDone
+	}()
+
 	sendLine := func(s string) {
 		recordWire("S->C", s)
-		_, _ = io.WriteString(conn, s+"\r\n")
+		sendCh <- s
 	}
 
 	for {
