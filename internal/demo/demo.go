@@ -103,6 +103,14 @@ func (e *Engine) Execute(req Request) Response {
 		}
 	}
 	if !hasQuit {
+		deadline := time.Now().Add(time.Second)
+		for time.Now().Before(deadline) {
+			_, p, _ := cli.Stats()
+			if p >= 1 && len(cli.ChannelsSnapshot()) >= 1 {
+				break
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
 		_ = cli.HandleInput("/quit Demo complete")
 	}
 
@@ -219,6 +227,9 @@ func runVirtualIRCd(conn net.Conn, recordWire func(dir, line string)) {
 
 		case "QUIT":
 			sendLine(fmt.Sprintf("ERROR :Closing Link: %s (%s)", nick, msg.Trailing()))
+			go func() {
+				_, _ = io.Copy(io.Discard, conn)
+			}()
 			return
 		}
 	}
