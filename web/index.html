@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-irc-client — RFC 2812 &amp; IRCv3 Protocol Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-irc-client</h1>
+      <p class="subtitle">RFC 1459 / 2812 + IRCv3 wire parser, <code>433</code> nickname-collision resolver, automatic <code>PING</code>/<code>PONG</code> responder, CTCP handler, and slash-command session engine in Go 1.27 WebAssembly.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Session Identity &amp; Slash Script</span>
+        <span>512-Byte CRLF Wire</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="chat">Join &amp; Channel Chat</button>
+        <button type="button" data-preset="collision">433 Nick Collision (taken -&gt; taken_1)</button>
+        <button type="button" data-preset="ctcp">CTCP /me &amp; /whois</button>
+        <button type="button" data-preset="whisper">Direct Whisper (/msg)</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="nickInput">Initial Nickname ("taken" triggers 433 retry)</label>
+          <input id="nickInput" type="text" value="jinto" />
+        </div>
+        <div class="field-group">
+          <label for="viewMode">Console Output View</label>
+          <select id="viewMode">
+            <option value="both" selected>Formatted Events + Raw Wire</option>
+            <option value="events">Formatted Chat Events Only</option>
+            <option value="wire">Raw RFC 2812 Wire Frames Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="cmdScript">Interactive Slash Commands (/join, /me, /topic, /msg, /whois, /part)</label>
+        <textarea id="cmdScript" style="min-height: 165px;">/join #systems
+Hello from Go 1.27 net-irc-client!
+/me verifies RFC 2812 wire framing
+/topic @jmjlabs Polyglot Systems Architecture
+/whois sysbot</textarea>
+      </div>
+
+      <button id="runBtn" type="button" class="btn-primary">Execute Session Over net.Pipe()</button>
+
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Topic</th>
+            <th>Tracked Roster (353)</th>
+          </tr>
+        </thead>
+        <tbody id="chanBody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>IRC Session Stream &amp; Wire Transcript</span>
+        <span id="nickBadge">Idle</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-irc-client">github.com/jmjlabs/net-irc-client</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
